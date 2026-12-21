@@ -43,13 +43,34 @@ void main() {
       through: through,
       entries: [
         entry('draft', 22, 900, 0, posted: false),
-        entry('after', 1, 500, 0),
+        LedgerEntry(
+          id: 'after',
+          transactionDate: DateTime(2026, 4, 1),
+          recordedAt: DateTime(2026, 4, 1, 9),
+          description: 'after', debit: 500, credit: 0,
+        ),
         entry('inside', 25, 0, 75),
       ],
     );
     expect(report.lines, hasLength(1));
     expect(report.creditTotal, 75);
     expect(report.closingBalance, -75);
+  });
+
+  test('includes transactions throughout the final calendar day', () {
+    final report = calculator.calculate(
+      from: from,
+      through: through,
+      entries: [
+        LedgerEntry(
+          id: 'last-day', transactionDate: DateTime(2026, 3, 31, 23, 59),
+          recordedAt: DateTime(2026, 3, 31, 23, 59),
+          description: 'last day', debit: 25, credit: 0,
+        ),
+      ],
+    );
+    expect(report.debitTotal, 25);
+    expect(report.closingBalance, 25);
   });
 
   test('sorts by transaction date, recording time, then id', () {
