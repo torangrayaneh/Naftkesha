@@ -83,7 +83,7 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
         amount: amount,
         isPosted: true,
       );
-      await _repository!.appendLedgerTransaction({
+      await _repository!.appendDriverLedgerTransaction({
         'id': entry.id,
         'driverId': _selectedParty,
         'transactionDate': entry.transactionDate.toIso8601String(),
