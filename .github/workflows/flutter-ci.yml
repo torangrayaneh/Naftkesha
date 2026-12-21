@@ -8,21 +8,26 @@ on:
   workflow_dispatch:
 
 jobs:
-  analyze-and-test:
+  android-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Flutter version
-        run: flutter --version
-      - name: Resolve dependencies
-        run: flutter pub get
-      - name: Analyze
-        run: flutter analyze
-      - name: Test
-        run: flutter test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: flutter create --platforms=android,windows .
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naftkesha-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
 
   windows-build:
     runs-on: windows-latest
@@ -32,5 +37,12 @@ jobs:
         with:
           channel: stable
       - run: flutter config --enable-windows-desktop
+      - run: flutter create --platforms=android,windows .
       - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
       - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naftkesha-windows-release
+          path: build/windows/x64/runner/Release/
