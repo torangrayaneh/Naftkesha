@@ -13,12 +13,10 @@ class _CounterpartiesPageState extends State<CounterpartiesPage> {
   final _phone = TextEditingController();
   final _description = TextEditingController();
   late Future<List<Map<String, dynamic>>> _records;
-  late final LocalRepository _repository;
 
   @override
   void initState() {
     super.initState();
-    _repository = LocalRepository.create().then((value) => value) as LocalRepository;
     _records = _load();
   }
 
