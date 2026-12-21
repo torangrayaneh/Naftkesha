@@ -155,6 +155,18 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
     );
   }
 
+  String _vehicleLabel(String? id) {
+    if (id == null || id.isEmpty) return 'ثبت نشده';
+    for (final item in _vehicles) {
+      if (item['id'] == id) {
+        final plate = item['plateNumber']?.toString() ?? '';
+        final type = item['vehicleType']?.toString() ?? '';
+        return type.isEmpty ? plate : '$plate · $type';
+      }
+    }
+    return 'خودروی حذف‌شده ($id)';
+  }
+
   String _partyName(String? id) {
     for (final item in _counterparties) {
       if (item['id'] == id) return item['displayName']?.toString() ?? '';
@@ -249,7 +261,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
                           (raw as Map)['counterpartyId']?.toString(),
                         )),
                         subtitle: Text(
-                          'خودرو: ${raw['vehicleId'] ?? 'ثبت نشده'} · رسید: ${raw['receiptNumber'] ?? '-'}',
+                          'خودرو: ${_vehicleLabel(raw['vehicleId']?.toString())} · رسید: ${raw['receiptNumber'] ?? '-'}',
                         ),
                         trailing: Text('${raw['amount'] ?? 0}'),
                       ),
