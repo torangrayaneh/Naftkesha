@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'features/accounting/presentation/ledger_preview_page.dart';
+import 'features/accounting/presentation/driver_accounting_page.dart';
 import 'features/parties/presentation/counterparties_page.dart';
 import 'features/fleet/presentation/vehicles_page.dart';
 import 'features/dispatch/presentation/dispatch_sheets_page.dart';
@@ -119,6 +120,12 @@ class DashboardPage extends StatelessWidget {
                             } else if (index == 2) {
                               Navigator.of(context).push(MaterialPageRoute<void>(
                                 builder: (_) => const DispatchSheetsPage(),
+                              ));
+                            } else if (index == 3 || index == 4) {
+                              Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => DriverAccountingPage(
+                                  initialTab: index == 3 ? 0 : 1,
+                                ),
                               ));
                             } else if (index == 5) {
                               Navigator.of(context).push(MaterialPageRoute<void>(
