@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android-build:
     runs-on: ubuntu-latest
@@ -24,12 +27,17 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - name: Publish APK to GitHub Releases
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
-          name: naftkesha-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 1
-          compression-level: 9
+          tag_name: nightly
+          name: Naftkesha - Latest Android APK
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: build/app/outputs/flutter-apk/app-release.apk
 
   windows-build:
     runs-on: windows-latest
@@ -44,9 +52,3 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build windows --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: naftkesha-windows-release
-          path: build/windows/x64/runner/Release/
-          retention-days: 1
-          compression-level: 9
