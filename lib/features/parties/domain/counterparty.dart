@@ -20,7 +20,7 @@ class Counterparty {
     }
     final normalizedPhone = phone?.trim();
     if (normalizedPhone != null && normalizedPhone.isNotEmpty &&
-        !RegExp(r'^[0-9+()\\-\\s]{7,20}$').hasMatch(normalizedPhone)) {
+        !RegExp(r'^[0-9+()\s-]{7,20}$').hasMatch(normalizedPhone)) {
       throw ArgumentError.value(phone, 'phone', 'شماره تماس معتبر نیست');
     }
   }
