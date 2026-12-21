@@ -59,4 +59,36 @@ void main() {
       throwsArgumentError,
     );
   });
+  test('stores optional vehicle id on a dispatch row', () {
+    final row = DispatchItem(
+      id: 'vehicle-row',
+      counterpartyId: 'driver-1',
+      vehicleId: 'truck-7',
+      rowNumber: 1,
+      amount: 500,
+    );
+    expect(row.vehicleId, 'truck-7');
+  });
+
+  test('rejects invalid row data at runtime', () {
+    expect(
+      () => DispatchItem(
+        id: 'bad',
+        counterpartyId: 'driver-1',
+        rowNumber: 0,
+        amount: 10,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => DispatchItem(
+        id: 'bad-amount',
+        counterpartyId: 'driver-1',
+        rowNumber: 1,
+        amount: 0,
+      ),
+      throwsArgumentError,
+    );
+  });
+
 }
