@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'features/accounting/presentation/ledger_preview_page.dart';
 import 'features/parties/presentation/counterparties_page.dart';
 import 'features/fleet/presentation/vehicles_page.dart';
+import 'features/dispatch/presentation/dispatch_sheets_page.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
@@ -113,6 +114,10 @@ class DashboardPage extends StatelessWidget {
                             } else if (index == 1) {
                               Navigator.of(context).push(MaterialPageRoute<void>(
                                 builder: (_) => const VehiclesPage(),
+                              ));
+                            } else if (index == 1) {
+                              Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const DispatchSheetsPage(),
                               ));
                             } else if (index == 5) {
                               Navigator.of(context).push(MaterialPageRoute<void>(
