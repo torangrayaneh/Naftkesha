@@ -7,21 +7,41 @@ enum DispatchSheetStatus {
 
 /// A single driver/vehicle service row on an outbound dispatch sheet.
 class DispatchItem {
-  const DispatchItem({
+  DispatchItem({
     required this.id,
     required this.counterpartyId,
     required this.rowNumber,
     required this.amount,
+    this.vehicleId,
     this.receiptNumber,
     this.description = '',
-  })  : assert(id != ''),
-        assert(counterpartyId != ''),
-        assert(rowNumber > 0),
-        assert(amount > 0);
+  }) {
+    if (id.trim().isEmpty) {
+      throw ArgumentError.value(id, 'id', 'شناسه ردیف الزامی است');
+    }
+    if (counterpartyId.trim().isEmpty) {
+      throw ArgumentError.value(
+        counterpartyId,
+        'counterpartyId',
+        'راننده یا طرف‌حساب الزامی است',
+      );
+    }
+    if (rowNumber <= 0) {
+      throw ArgumentError.value(rowNumber, 'rowNumber', 'شماره ردیف باید مثبت باشد');
+    }
+    if (amount <= 0) {
+      throw ArgumentError.value(amount, 'amount', 'مبلغ باید مثبت باشد');
+    }
+    if (vehicleId != null && vehicleId!.trim().isEmpty) {
+      throw ArgumentError.value(vehicleId, 'vehicleId', 'شناسه خودرو نامعتبر است');
+    }
+  }
 
   final String id;
   final String counterpartyId;
+  final String? vehicleId;
   final int rowNumber;
+
   /// Integer amount in the currency unit configured by the application.
   final int amount;
   final String? receiptNumber;
