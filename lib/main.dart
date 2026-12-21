@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'features/accounting/presentation/ledger_preview_page.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
@@ -102,10 +103,18 @@ class DashboardPage extends StatelessWidget {
                       return Card(
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
-                          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(
-                              'بخش «${item.$1}» در نقشه توسعه قرار دارد.')),
-                          ),
+                          onTap: () {
+                            if (index == 5) {
+                              Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const LedgerPreviewPage(),
+                              ));
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(
+                                  'بخش «${item.$1}» در نقشه توسعه قرار دارد.')),
+                              );
+                            }
+                          },
                           child: Padding(
                             padding: const EdgeInsets.all(16),
                             child: Row(
