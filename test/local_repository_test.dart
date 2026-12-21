@@ -51,4 +51,71 @@ void main() {
       throwsArgumentError,
     );
   });
+  test('validates driver payment and receipt directions', () async {
+    final repository = await LocalRepository.create();
+    final common = {
+      'driverId': 'driver-1',
+      'transactionDate': DateTime(2026, 12, 21).toIso8601String(),
+      'recordedAt': DateTime(2026, 12, 21, 10).toIso8601String(),
+      'amount': 1000,
+      'isPosted': true,
+      'description': 'تست',
+    };
+
+    await repository.appendDriverLedgerTransaction({
+      ...common,
+      'id': 'payment-1',
+      'movement': 'paymentToDriver',
+      'debit': 1000,
+      'credit': 0,
+    });
+    await repository.appendDriverLedgerTransaction({
+      ...common,
+      'id': 'receipt-1',
+      'movement': 'receiptFromDriver',
+      'debit': 0,
+      'credit': 1000,
+    });
+
+    await expectLater(
+      repository.appendDriverLedgerTransaction({
+        ...common,
+        'id': 'wrong-direction',
+        'movement': 'paymentToDriver',
+        'debit': 0,
+        'credit': 1000,
+      }),
+      throwsArgumentError,
+    );
+
+    expect(await repository.listLedgerTransactions(), hasLength(2));
+  });
+
+  test('rejects unposted driver movements and missing driver IDs', () async {
+    final repository = await LocalRepository.create();
+    final base = {
+      'id': 'draft-driver',
+      'transactionDate': DateTime(2026, 12, 21).toIso8601String(),
+      'recordedAt': DateTime(2026, 12, 21, 10).toIso8601String(),
+      'amount': 100,
+      'movement': 'paymentToDriver',
+      'debit': 100,
+      'credit': 0,
+      'isPosted': false,
+    };
+    await expectLater(
+      repository.appendDriverLedgerTransaction(base),
+      throwsArgumentError,
+    );
+    await expectLater(
+      repository.appendDriverLedgerTransaction({
+        ...base,
+        'id': 'no-driver',
+        'isPosted': true,
+        'driverId': '',
+      }),
+      throwsArgumentError,
+    );
+  });
+
 }
