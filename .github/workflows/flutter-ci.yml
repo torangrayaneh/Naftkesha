@@ -28,6 +28,8 @@ jobs:
         with:
           name: naftkesha-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 1
+          compression-level: 9
 
   windows-build:
     runs-on: windows-latest
@@ -46,3 +48,5 @@ jobs:
         with:
           name: naftkesha-windows-release
           path: build/windows/x64/runner/Release/
+          retention-days: 1
+          compression-level: 9
