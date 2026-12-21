@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
 import '../../../core/storage/local_repository.dart';
 
+class _DispatchRowForm {
+  _DispatchRowForm()
+      : amount = TextEditingController(),
+        receipt = TextEditingController(),
+        description = TextEditingController();
+
+  String? counterpartyId;
+  String? vehicleId;
+  final TextEditingController amount;
+  final TextEditingController receipt;
+  final TextEditingController description;
+
+  void dispose() {
+    amount.dispose();
+    receipt.dispose();
+    description.dispose();
+  }
+}
+
 class DispatchSheetsPage extends StatefulWidget {
   const DispatchSheetsPage({super.key});
 
@@ -10,75 +29,145 @@ class DispatchSheetsPage extends StatefulWidget {
 
 class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
   final _sheetNumber = TextEditingController();
-  final _driver = TextEditingController();
-  final _amount = TextEditingController();
-  final _receipt = TextEditingController();
-  final _description = TextEditingController();
+  final List<_DispatchRowForm> _rows = [_DispatchRowForm()];
   DateTime _serviceDate = DateTime.now();
   late Future<List<Map<String, dynamic>>> _records;
+  List<Map<String, dynamic>> _counterparties = [];
+  List<Map<String, dynamic>> _vehicles = [];
+  bool _catalogsLoading = true;
+  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    _records = _load();
+    _records = _loadRecords();
+    _loadCatalogs();
   }
 
-  Future<List<Map<String, dynamic>>> _load() async =>
+  Future<List<Map<String, dynamic>>> _loadRecords() async =>
       (await LocalRepository.create()).listDispatchSheets();
 
-  Future<void> _save() async {
-    final number = _sheetNumber.text.trim();
-    final driver = _driver.text.trim();
-    final amount = int.tryParse(_amount.text.replaceAll(',', '').trim());
-    if (number.isEmpty || driver.isEmpty || amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('شماره لیست، راننده و مبلغ معتبر الزامی است')),
-      );
-      return;
-    }
+  Future<void> _loadCatalogs() async {
     final repository = await LocalRepository.create();
-    final rows = await repository.listDispatchSheets();
-    if (rows.any((row) => row['sheetNumber'] == number)) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('شماره لیست خروج تکراری است')),
-      );
+    final parties = await repository.listCounterparties();
+    final vehicles = await repository.listVehicles();
+    if (!mounted) return;
+    setState(() {
+      _counterparties = parties
+          .where((item) => item['isActive'] != false)
+          .toList();
+      _vehicles = vehicles
+          .where((item) => item['isActive'] != false)
+          .toList();
+      _catalogsLoading = false;
+    });
+  }
+
+  void _addRow() => setState(() => _rows.add(_DispatchRowForm()));
+
+  void _removeRow(int index) {
+    if (_rows.length == 1) return;
+    setState(() {
+      _rows.removeAt(index).dispose();
+    });
+  }
+
+  int? _parseAmount(String value) =>
+      int.tryParse(value.replaceAll(',', '').replaceAll('٬', '').trim());
+
+  Future<void> _save() async {
+    if (_saving) return;
+    final number = _sheetNumber.text.trim();
+    if (number.isEmpty) {
+      _message('شماره لیست خروج را وارد کنید');
       return;
     }
-    await repository.saveDispatchSheet({
-      'id': DateTime.now().microsecondsSinceEpoch.toString(),
-      'sheetNumber': number,
-      'serviceDate': _serviceDate.toIso8601String(),
-      'status': 'draft',
-      'items': [{
-        'id': DateTime.now().microsecondsSinceEpoch.toString(),
-        'counterpartyId': driver,
-        'rowNumber': 1,
+    if (_rows.isEmpty) {
+      _message('حداقل یک ردیف لازم است');
+      return;
+    }
+
+    final items = <Map<String, dynamic>>[];
+    for (var index = 0; index < _rows.length; index++) {
+      final row = _rows[index];
+      final amount = _parseAmount(row.amount.text);
+      if (row.counterpartyId == null ||
+          amount == null ||
+          amount <= 0) {
+        _message('در ردیف ${index + 1} راننده و مبلغ معتبر را انتخاب کنید');
+        return;
+      }
+      items.add({
+        'id': '${DateTime.now().microsecondsSinceEpoch}_$index',
+        'counterpartyId': row.counterpartyId,
+        'vehicleId': row.vehicleId,
+        'rowNumber': index + 1,
         'amount': amount,
-        'receiptNumber': _receipt.text.trim(),
-        'description': _description.text.trim(),
-      }],
-      'totalAmount': amount,
-    });
-    _sheetNumber.clear();
-    _driver.clear();
-    _amount.clear();
-    _receipt.clear();
-    _description.clear();
-    if (!mounted) return;
-    setState(() => _records = repository.listDispatchSheets());
+        'receiptNumber': row.receipt.text.trim(),
+        'description': row.description.text.trim(),
+      });
+    }
+
+    setState(() => _saving = true);
+    try {
+      final repository = await LocalRepository.create();
+      final existing = await repository.listDispatchSheets();
+      if (existing.any((item) => item['sheetNumber'] == number)) {
+        _message('شماره لیست خروج تکراری است');
+        return;
+      }
+      final total = items.fold<int>(
+        0,
+        (sum, item) => sum + (item['amount'] as int),
+      );
+      await repository.saveDispatchSheet({
+        'id': DateTime.now().microsecondsSinceEpoch.toString(),
+        'sheetNumber': number,
+        'serviceDate': DateTime(
+          _serviceDate.year,
+          _serviceDate.month,
+          _serviceDate.day,
+        ).toIso8601String(),
+        'status': 'draft',
+        'items': items,
+        'totalAmount': total,
+      });
+      _sheetNumber.clear();
+      for (final row in _rows) {
+        row.dispose();
+      }
+      _rows
+        ..clear()
+        ..add(_DispatchRowForm());
+      if (!mounted) return;
+      setState(() => _records = repository.listDispatchSheets());
+      _message('لیست خروج با ${items.length} ردیف ذخیره شد');
+    } catch (error) {
+      _message('ذخیره انجام نشد: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _message(String value) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('لیست خروج به‌صورت پیش‌نویس ذخیره شد')),
+      SnackBar(content: Text(value)),
     );
+  }
+
+  String _partyName(String? id) {
+    for (final item in _counterparties) {
+      if (item['id'] == id) return item['displayName']?.toString() ?? '';
+    }
+    return 'راننده انتخاب نشده';
   }
 
   @override
   void dispose() {
     _sheetNumber.dispose();
-    _driver.dispose();
-    _amount.dispose();
-    _receipt.dispose();
-    _description.dispose();
+    for (final row in _rows) {
+      row.dispose();
+    }
     super.dispose();
   }
 
@@ -92,11 +181,16 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextField(controller: _sheetNumber, decoration: const InputDecoration(labelText: 'شماره لیست خروج')),
+            TextField(
+              controller: _sheetNumber,
+              decoration: const InputDecoration(labelText: 'شماره لیست خروج'),
+            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('تاریخ سرویس'),
-              subtitle: Text('${_serviceDate.year}/${_serviceDate.month}/${_serviceDate.day}'),
+              subtitle: Text(
+                '${_serviceDate.year}/${_serviceDate.month.toString().padLeft(2, '0')}/${_serviceDate.day.toString().padLeft(2, '0')}',
+              ),
               trailing: IconButton(
                 icon: const Icon(Icons.calendar_month),
                 onPressed: () async {
@@ -110,23 +204,152 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
                 },
               ),
             ),
-            TextField(controller: _driver, decoration: const InputDecoration(labelText: 'شناسه راننده / طرف‌حساب')),
-            TextField(controller: _amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'مبلغ (واحد پول نیازمند تأیید)')),
-            TextField(controller: _receipt, decoration: const InputDecoration(labelText: 'شماره فیش / رسید')),
-            TextField(controller: _description, decoration: const InputDecoration(labelText: 'شرح سرویس')),
+            const SizedBox(height: 8),
+            Text('ردیف‌های سرویس', style: Theme.of(context).textTheme.titleLarge),
+            if (_catalogsLoading)
+              const LinearProgressIndicator()
+            else if (_counterparties.isEmpty)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('ابتدا از بخش رانندگان و طرف‌حساب‌ها، راننده ثبت کنید.'),
+                ),
+              ),
+            for (var index = 0; index < _rows.length; index++)
+              _buildRow(index),
+            OutlinedButton.icon(
+              onPressed: _catalogsLoading ? null : _addRow,
+              icon: const Icon(Icons.add),
+              label: const Text('افزودن ردیف سرویس'),
+            ),
             const SizedBox(height: 12),
-            FilledButton.icon(onPressed: _save, icon: const Icon(Icons.save), label: const Text('ذخیره پیش‌نویس لیست')),
-            const Divider(height: 28),
-            Text('لیست‌های ذخیره‌شده: ${records.length}', style: Theme.of(context).textTheme.titleMedium),
+            FilledButton.icon(
+              onPressed: _saving || _catalogsLoading ? null : _save,
+              icon: const Icon(Icons.save),
+              label: Text(_saving ? 'در حال ذخیره...' : 'ذخیره پیش‌نویس لیست'),
+            ),
+            const Divider(height: 32),
+            Text(
+              'لیست‌های ذخیره‌شده: ${records.length}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             for (final item in records)
-              Card(child: ListTile(
-                leading: const Icon(Icons.receipt_long),
-                title: Text('لیست ${item['sheetNumber']}'),
-                subtitle: Text('مبلغ: ${item['totalAmount']} · وضعیت: ${item['status']}'),
-              )),
+              Card(
+                child: ExpansionTile(
+                  leading: const Icon(Icons.receipt_long),
+                  title: Text('لیست ${item['sheetNumber']}'),
+                  subtitle: Text(
+                    'مبلغ کل: ${item['totalAmount']} · وضعیت: ${item['status']} · ردیف‌ها: ${(item['items'] as List?)?.length ?? 0}',
+                  ),
+                  children: [
+                    for (final raw in (item['items'] as List? ?? const []))
+                      ListTile(
+                        dense: true,
+                        title: Text(_partyName(
+                          (raw as Map)['counterpartyId']?.toString(),
+                        )),
+                        subtitle: Text(
+                          'خودرو: ${raw['vehicleId'] ?? 'ثبت نشده'} · رسید: ${raw['receiptNumber'] ?? '-'}',
+                        ),
+                        trailing: Text('${raw['amount'] ?? 0}'),
+                      ),
+                  ],
+                ),
+              ),
           ],
         );
       },
     ),
   );
+
+  Widget _buildRow(int index) {
+    final row = _rows[index];
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 7),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'ردیف ${index + 1}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (_rows.length > 1)
+                  IconButton(
+                    tooltip: 'حذف ردیف',
+                    onPressed: () => _removeRow(index),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+              ],
+            ),
+            DropdownButtonFormField<String>(
+              value: row.counterpartyId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'راننده / طرف‌حساب'),
+              items: _counterparties.map((item) {
+                final id = item['id'].toString();
+                return DropdownMenuItem(
+                  value: id,
+                  child: Text(item['displayName']?.toString() ?? id),
+                );
+              }).toList(),
+              onChanged: (value) => setState(() {
+                row.counterpartyId = value;
+                if (row.vehicleId != null) {
+                  final selected = _vehicles.where(
+                    (vehicle) => vehicle['id'] == row.vehicleId,
+                  );
+                  if (selected.isNotEmpty &&
+                      selected.first['counterpartyId'] != null &&
+                      selected.first['counterpartyId'] != value) {
+                    row.vehicleId = null;
+                  }
+                }
+              }),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: row.vehicleId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'خودرو (اختیاری)'),
+              items: _vehicles
+                  .where((vehicle) =>
+                      vehicle['counterpartyId'] == null ||
+                      vehicle['counterpartyId'].toString().isEmpty ||
+                      vehicle['counterpartyId'] == row.counterpartyId)
+                  .map((vehicle) {
+                final id = vehicle['id'].toString();
+                final plate = vehicle['plateNumber']?.toString() ?? id;
+                final type = vehicle['vehicleType']?.toString() ?? '';
+                return DropdownMenuItem(
+                  value: id,
+                  child: Text('$plate · $type'),
+                );
+              }).toList(),
+              onChanged: (value) => setState(() => row.vehicleId = value),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: row.amount,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'مبلغ ردیف'),
+            ),
+            TextField(
+              controller: row.receipt,
+              decoration: const InputDecoration(labelText: 'شماره فیش / رسید'),
+            ),
+            TextField(
+              controller: row.description,
+              decoration: const InputDecoration(labelText: 'شرح سرویس'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
