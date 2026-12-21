@@ -57,7 +57,8 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = [
-      ('طرف‌حساب‌ها و خودروها', Icons.local_shipping_outlined, 'ثبت و جست‌وجوی رانندگان و ناوگان'),
+      ('رانندگان و طرف‌حساب‌ها', Icons.people_alt_outlined, 'ثبت و جست‌وجوی رانندگان'),
+      ('خودروها و ناوگان', Icons.local_shipping_outlined, 'ثبت و جست‌وجوی خودروها'),
       ('لیست خروج سرویس', Icons.fact_check_outlined, 'ایجاد لیست و ثبت ردیف‌های خروج'),
       ('دریافت و پرداخت', Icons.account_balance_wallet_outlined, 'ثبت گردش مالی و شماره فیش'),
       ('دفتر حساب طرف‌حساب', Icons.menu_book_outlined, 'مشاهده گردش و مانده حساب'),
@@ -115,7 +116,7 @@ class DashboardPage extends StatelessWidget {
                               Navigator.of(context).push(MaterialPageRoute<void>(
                                 builder: (_) => const VehiclesPage(),
                               ));
-                            } else if (index == 1) {
+                            } else if (index == 2) {
                               Navigator.of(context).push(MaterialPageRoute<void>(
                                 builder: (_) => const DispatchSheetsPage(),
                               ));
