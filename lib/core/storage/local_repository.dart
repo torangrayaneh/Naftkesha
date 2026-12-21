@@ -56,6 +56,50 @@ class LocalRepository {
   Future<List<Map<String, dynamic>>> listLedgerTransactions() async =>
       _read(_transactionsKey);
 
+  /// Append a validated driver-ledger movement. Driver account convention:
+  /// payment to driver = debit; receipt from driver = credit.
+  Future<void> appendDriverLedgerTransaction(
+    Map<String, dynamic> record,
+  ) async {
+    final driverId = (record['driverId'] ?? '').toString().trim();
+    final movement = record['movement'];
+    final amount = record['amount'];
+    final debit = record['debit'];
+    final credit = record['credit'];
+    final transactionDate = record['transactionDate'];
+    final recordedAt = record['recordedAt'];
+
+    if (driverId.isEmpty) {
+      throw ArgumentError('شناسه راننده برای ثبت دفتر حساب الزامی است');
+    }
+    if (movement != 'paymentToDriver' &&
+        movement != 'receiptFromDriver') {
+      throw ArgumentError('نوع گردش حساب راننده معتبر نیست');
+    }
+    if (amount is! int || amount <= 0 ||
+        debit is! int || credit is! int ||
+        debit < 0 || credit < 0 ||
+        debit + credit != amount ||
+        (debit > 0 && credit > 0)) {
+      throw ArgumentError('مبلغ و ستون بدهکار/بستانکار هم‌خوانی ندارند');
+    }
+    if (movement == 'paymentToDriver' && (debit != amount || credit != 0)) {
+      throw ArgumentError('پرداخت به راننده باید بدهکار ثبت شود');
+    }
+    if (movement == 'receiptFromDriver' && (credit != amount || debit != 0)) {
+      throw ArgumentError('دریافت از راننده باید بستانکار ثبت شود');
+    }
+    if (transactionDate is! String || recordedAt is! String) {
+      throw ArgumentError('تاریخ تراکنش و زمان ثبت الزامی است');
+    }
+    DateTime.parse(transactionDate);
+    DateTime.parse(recordedAt);
+    if (record['isPosted'] != true) {
+      throw ArgumentError('ثبت دفتر حساب فقط برای تراکنش قطعی مجاز است');
+    }
+    await appendLedgerTransaction(record);
+  }
+
   /// Posted financial records are append-only. Corrections must be reversal
   /// records with their own IDs and a reference to the original transaction.
   Future<void> appendLedgerTransaction(Map<String, dynamic> record) async {
