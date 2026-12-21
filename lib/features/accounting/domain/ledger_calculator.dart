@@ -25,16 +25,21 @@ class LedgerCalculator {
         return a.id.compareTo(b.id);
       });
 
+    DateTime dateOnly(DateTime value) => DateTime(value.year, value.month, value.day);
+    final startDay = dateOnly(from);
+    final endDay = dateOnly(through);
+
     var opening = openingBalance;
     for (final entry in posted) {
-      if (entry.transactionDate.isBefore(from)) {
+      if (dateOnly(entry.transactionDate).isBefore(startDay)) {
         opening += entry.debit - entry.credit;
       }
     }
 
-    final period = posted.where((e) =>
-        !e.transactionDate.isBefore(from) &&
-        !e.transactionDate.isAfter(through)).toList(growable: false);
+    final period = posted.where((e) {
+      final day = dateOnly(e.transactionDate);
+      return !day.isBefore(startDay) && !day.isAfter(endDay);
+    }).toList(growable: false);
 
     var balance = opening;
     var debitTotal = 0;
