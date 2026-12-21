@@ -72,6 +72,15 @@ class DashboardPage extends StatelessWidget {
         title: const Text('نفتکش‌های تدارکاتی اصفهان'),
         actions: [
           IconButton(
+            tooltip: 'درباره ما',
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const AboutPage(),
+              ));
+            },
+            icon: const Icon(Icons.info_outline),
+          ),
+          IconButton(
             tooltip: 'تنظیمات',
             onPressed: () {},
             icon: const Icon(Icons.settings_outlined),
@@ -168,6 +177,69 @@ class DashboardPage extends StatelessWidget {
                   );
                 },
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Scaffold(
+      appBar: AppBar(title: const Text('درباره ما')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Icon(Icons.local_shipping_outlined, size: 54, color: color),
+                      const SizedBox(height: 16),
+                      Text('نفتکش‌های تدارکاتی اصفهان',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 12),
+                      Text('طراحی و توسعه',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      Text('شرکت ترنج رایانه اسپادانا',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 24),
+                      const ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.email_outlined),
+                        title: Text('ایمیل'),
+                        subtitle: SelectableText('torangrayaneh@gmail.com'),
+                      ),
+                      const ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.phone_outlined),
+                        title: Text('شماره تماس'),
+                        subtitle: SelectableText('۰۹۲۰۲۲۰۹۱۹۰'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text('تمام حقوق این نرم‌افزار متعلق به شرکت ترنج رایانه اسپادانا است.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),
