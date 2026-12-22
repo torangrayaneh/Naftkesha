@@ -93,6 +93,11 @@ class _ReportsPageState extends State<ReportsPage> {
     0, (sum, dispatch) => sum + _filteredItems(dispatch).length,
   );
 
+  int _sheetAmount(Map<String, dynamic> dispatch) =>
+      _filteredItems(dispatch).fold<int>(
+        0, (sum, item) => sum + ((item['amount'] as num?)?.toInt() ?? 0),
+      );
+
   String _date(dynamic value) {
     final parsed = DateTime.tryParse(value?.toString() ?? '');
     return parsed == null ? '—' : DateFormat('yyyy/MM/dd').format(parsed);
@@ -289,7 +294,7 @@ class _ReportsPageState extends State<ReportsPage> {
                               title: Text('لیست ${dispatch['sheetNumber'] ?? '—'}',
                                   textAlign: TextAlign.center),
                               subtitle: Text(
-                                '${_date(dispatch['serviceDate'])}  •  ${(dispatch['items'] as List? ?? const []).length} سرویس  •  ${_money((dispatch['totalAmount'] as num?)?.toInt())} تومان',
+                                '${_date(dispatch['serviceDate'])}  •  ${_filteredItems(dispatch).length} سرویس  •  ${_money(_sheetAmount(dispatch))} تومان',
                                 textAlign: TextAlign.center,
                               ),
                               children: [
