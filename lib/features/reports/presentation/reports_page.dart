@@ -136,8 +136,8 @@ class _ReportsPageState extends State<ReportsPage> {
     );
     if (picked?.start != null && picked?.end != null) {
       setState(() => _range = DateTimeRange(
-        start: picked!.start!.toDateTime(),
-        end: picked.end!.toDateTime(),
+        start: picked.start.toDateTime(),
+        end: picked.end.toDateTime(),
       ));
     }
   }
