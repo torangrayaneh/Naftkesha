@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/storage/local_repository.dart';
+import '../../../core/formatters/app_formatters.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -100,11 +101,10 @@ class _ReportsPageState extends State<ReportsPage> {
 
   String _date(dynamic value) {
     final parsed = DateTime.tryParse(value?.toString() ?? '');
-    return parsed == null ? '—' : DateFormat('yyyy/MM/dd').format(parsed);
+    return AppFormatters.date(parsed);
   }
 
-  String _money(num? value) => NumberFormat.decimalPattern('en_US')
-      .format(value ?? 0).replaceAll(',', '٬');
+  String _money(num? value) => '${AppFormatters.rial((value ?? 0).toInt())} ریال';
 
   String _party(String? id) {
     final match = _parties.where((p) => p['id']?.toString() == id);
@@ -119,15 +119,22 @@ class _ReportsPageState extends State<ReportsPage> {
   }
 
   Future<void> _chooseRange() async {
-    final picked = await showDateRangePicker(
+    final picked = await showPersianDateRangePicker(
       context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-      initialDateRange: _range,
-      helpText: 'انتخاب بازه گزارش',
-      saveText: 'تأیید بازه',
+      firstDate: Jalali(1300, 1, 1),
+      lastDate: Jalali(1500, 12, 29),
+      initialDate: Jalali.fromDateTime(_range.start),
+      initialDateRange: JalaliRange(
+        start: Jalali.fromDateTime(_range.start),
+        end: Jalali.fromDateTime(_range.end),
+      ),
     );
-    if (picked != null) setState(() => _range = picked);
+    if (picked?.start != null && picked?.end != null) {
+      setState(() => _range = DateTimeRange(
+        start: picked!.start!.toDateTime(),
+        end: picked.end!.toDateTime(),
+      ));
+    }
   }
 
   Future<void> _exportExcel() async {
@@ -143,7 +150,7 @@ class _ReportsPageState extends State<ReportsPage> {
         TextCellValue('پلاک خودرو'),
         TextCellValue('شرح سرویس'),
         TextCellValue('شماره رسید'),
-        TextCellValue('مبلغ'),
+        TextCellValue('مبلغ (ریال)'),
       ]);
       for (final dispatch in _filtered) {
         for (final item in _filteredItems(dispatch)) {
@@ -294,7 +301,7 @@ class _ReportsPageState extends State<ReportsPage> {
                               title: Text('لیست ${dispatch['sheetNumber'] ?? '—'}',
                                   textAlign: TextAlign.center),
                               subtitle: Text(
-                                '${_date(dispatch['serviceDate'])}  •  ${_filteredItems(dispatch).length} سرویس  •  ${_money(_sheetAmount(dispatch))} تومان',
+                                '${_date(dispatch['serviceDate'])}  •  ${_filteredItems(dispatch).length} سرویس  •  ${_money(_sheetAmount(dispatch))}',
                                 textAlign: TextAlign.center,
                               ),
                               children: [
