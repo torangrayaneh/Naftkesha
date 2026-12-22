@@ -16,8 +16,9 @@ class TrialAccessState {
 
 class TrialAccessService {
   static const int trialDays = 60;
-  static const _startedAtKey = 'naftkesha.licensing.trialStartedAt.v1';
-  static const _lastSeenAtKey = 'naftkesha.licensing.lastSeenAt.v1';
+  // Keep these keys stable: changing them would restart existing trials.
+  static const _startedAtKey = 'naftkesha.license.trial_started_at.v1';
+  static const _lastSeenAtKey = 'naftkesha.license.last_seen_at.v1';
 
   Future<TrialAccessState> load({DateTime? now}) async {
     final preferences = await SharedPreferences.getInstance();
