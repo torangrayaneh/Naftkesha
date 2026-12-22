@@ -1,10 +1,14 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'features/accounting/presentation/ledger_preview_page.dart';
 import 'features/accounting/presentation/driver_accounting_page.dart';
-import 'features/parties/presentation/counterparties_page.dart';
-import 'features/fleet/presentation/vehicles_page.dart';
 import 'features/dispatch/presentation/dispatch_sheets_page.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'features/fleet/presentation/vehicles_page.dart';
+import 'features/parties/presentation/counterparties_page.dart';
+import 'features/reports/presentation/reports_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +20,9 @@ class NaftkeshaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF0F766E);
+    const background = Color(0xFF0A1422);
+    const surface = Color(0xFF142638);
+    const accent = Color(0xFF38B9A8);
     return MaterialApp(
       title: 'نفتکش‌های تدارکاتی اصفهان',
       debugShowCheckedModeBanner: false,
@@ -29,19 +35,43 @@ class NaftkeshaApp extends StatelessWidget {
       ],
       theme: ThemeData(
         useMaterial3: true,
+        brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
+          seedColor: accent,
           brightness: Brightness.dark,
-          surface: const Color(0xFF111827),
+          surface: surface,
         ),
-        scaffoldBackgroundColor: const Color(0xFF0B1220),
+        scaffoldBackgroundColor: background,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF111827),
-          centerTitle: false,
-        ),
-        cardTheme: const CardThemeData(
-          color: Color(0xFF172235),
+          backgroundColor: background,
+          centerTitle: true,
           elevation: 0,
+          titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
+        ),
+        cardTheme: CardThemeData(
+          color: surface.withValues(alpha: .82),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: Colors.white.withValues(alpha: .10)),
+          ),
+          margin: EdgeInsets.zero,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white.withValues(alpha: .045),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.white.withValues(alpha: .13)),
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
         ),
       ),
       home: const Directionality(
@@ -64,7 +94,7 @@ class DashboardPage extends StatelessWidget {
       ('دریافت و پرداخت', Icons.account_balance_wallet_outlined, 'ثبت گردش مالی و شماره فیش'),
       ('دفتر حساب طرف‌حساب', Icons.menu_book_outlined, 'مشاهده گردش و مانده حساب'),
       ('تحویل به حسابداری', Icons.assignment_turned_in_outlined, 'ثبت تحویل هر صفحه و رسید'),
-      ('گزارش‌ها و خروجی', Icons.summarize_outlined, 'گزارش بازه‌ای و چاپ'),
+      ('گزارش‌ها و خروجی', Icons.summarize_outlined, 'گزارش بازه‌ای و خروجی Excel'),
     ];
 
     return Scaffold(
@@ -73,32 +103,29 @@ class DashboardPage extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'درباره ما',
-            onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const AboutPage(),
-              ));
-            },
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+            ),
             icon: const Icon(Icons.info_outline),
           ),
-          IconButton(
-            tooltip: 'تنظیمات',
-            onPressed: () {},
-            icon: const Icon(Icons.settings_outlined),
-          ),
+          IconButton(tooltip: 'تنظیمات', onPressed: () {}, icon: const Icon(Icons.settings_outlined)),
         ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100),
+          constraints: const BoxConstraints(maxWidth: 1120),
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text('داشبورد مدیریت سرویس و حسابداری',
-                  style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 8),
-              Text('نسخه پایه محصول · آماده توسعه مرحله‌ای',
-                  style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 20),
+              Text('داشبورد مدیریت سرویس و حسابداری',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Text('سامانه یکپارچه ناوگان، خروج سرویس و امور مالی',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white70)),
+              const SizedBox(height: 24),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth > 760 ? 3 : 1;
@@ -108,75 +135,39 @@ class DashboardPage extends StatelessWidget {
                     itemCount: entries.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: columns == 1 ? 3.0 : 1.65,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: columns == 1 ? 3.15 : 1.65,
                     ),
                     itemBuilder: (context, index) {
                       final item = entries[index];
-                      return Card(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            if (index == 0) {
-                              Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => const CounterpartiesPage(),
-                              ));
-                            } else if (index == 1) {
-                              Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => const VehiclesPage(),
-                              ));
-                            } else if (index == 2) {
-                              Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => const DispatchSheetsPage(),
-                              ));
-                            } else if (index == 3 || index == 4) {
-                              Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => DriverAccountingPage(
-                                  initialTab: index == 3 ? 0 : 1,
-                                ),
-                              ));
-                            } else if (index == 5) {
-                              Navigator.of(context).push(MaterialPageRoute<void>(
-                                builder: (_) => const LedgerPreviewPage(),
-                              ));
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(
-                                  'بخش «${item.$1}» در نقشه توسعه قرار دارد.')),
-                              );
-                            }
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Row(
-                              children: [
-                                Icon(item.$2, size: 32,
-                                    color: Theme.of(context).colorScheme.primary),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(item.$1,
-                                          style: Theme.of(context).textTheme.titleMedium),
-                                      const SizedBox(height: 5),
-                                      Text(item.$3,
-                                          style: Theme.of(context).textTheme.bodySmall),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(Icons.chevron_left),
-                              ],
-                            ),
-                          ),
-                        ),
+                      return _GlassMenuTile(
+                        icon: item.$2,
+                        title: item.$1,
+                        subtitle: item.$3,
+                        onTap: () {
+                          Widget? page;
+                          if (index == 0) page = const CounterpartiesPage();
+                          if (index == 1) page = const VehiclesPage();
+                          if (index == 2) page = const DispatchSheetsPage();
+                          if (index == 3 || index == 4) {
+                            page = DriverAccountingPage(initialTab: index == 3 ? 0 : 1);
+                          }
+                          if (index == 5) page = const LedgerPreviewPage();
+                          if (index == 6) page = const ReportsPage();
+                          if (page != null) {
+                            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page!));
+                          }
+                        },
                       );
                     },
                   );
                 },
               ),
+              const SizedBox(height: 16),
+              Text('نسخه مشترک اندروید و ویندوز · ذخیره‌سازی محلی',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white54)),
             ],
           ),
         ),
@@ -185,6 +176,77 @@ class DashboardPage extends StatelessWidget {
   }
 }
 
+class _GlassMenuTile extends StatelessWidget {
+  const _GlassMenuTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(20),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+      child: Material(
+        color: Colors.white.withValues(alpha: .055),
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: .14)),
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [
+                  Colors.white.withValues(alpha: .095),
+                  const Color(0xFF38B9A8).withValues(alpha: .045),
+                ],
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF38B9A8).withValues(alpha: .14),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(icon, size: 27, color: const Color(0xFF64D8C8)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(title, textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 5),
+                      Text(subtitle, textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_left, color: Colors.white54),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -193,7 +255,7 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(title: const Text('درباره ما')),
+      appBar: AppBar(title: const Text('درباره ما'), centerTitle: true),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
@@ -213,7 +275,7 @@ class AboutPage extends StatelessWidget {
                       const SizedBox(height: 24),
                       const Divider(),
                       const SizedBox(height: 12),
-                      Text('طراحی و توسعه',
+                      Text('طراحی و توسعه', textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 8),
                       Text('شرکت ترنج رایانه اسپادانا',
@@ -237,9 +299,8 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text('تمام حقوق این نرم‌افزار متعلق به شرکت ترنج رایانه اسپادانا است.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall),
+              const Text('تمام حقوق این نرم‌افزار متعلق به شرکت ترنج رایانه اسپادانا است.',
+                  textAlign: TextAlign.center),
             ],
           ),
         ),
