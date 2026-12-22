@@ -46,7 +46,7 @@ class NaftkeshaApp extends StatelessWidget {
           surface: surface,
         ),
         scaffoldBackgroundColor: background,
-        appBarTheme: const AppBarTheme(
+        appBarTheme: AppBarTheme(
           backgroundColor: background.withValues(alpha: .88),
           centerTitle: true,
           elevation: 0,
