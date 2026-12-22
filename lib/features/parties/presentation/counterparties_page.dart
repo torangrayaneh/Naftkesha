@@ -10,6 +10,7 @@ class CounterpartiesPage extends StatefulWidget {
 
 class _CounterpartiesPageState extends State<CounterpartiesPage> {
   final _name = TextEditingController();
+  final _identificationCode = TextEditingController();
   final _phone = TextEditingController();
   final _description = TextEditingController();
   late Future<List<Map<String, dynamic>>> _records;
@@ -27,21 +28,38 @@ class _CounterpartiesPageState extends State<CounterpartiesPage> {
 
   Future<void> _add() async {
     final name = _name.text.trim();
+    final code = _identificationCode.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('نام راننده یا طرف‌حساب را وارد کنید')),
       );
       return;
     }
+    if (code.isNotEmpty && !RegExp(r'^[0-9۰-۹]{5,20}$').hasMatch(code)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('کد شناسایی باید فقط شامل ۵ تا ۲۰ رقم باشد')),
+      );
+      return;
+    }
     final repository = await LocalRepository.create();
+    final records = await repository.listCounterparties();
+    if (code.isNotEmpty && records.any((item) =>
+        item['identificationCode']?.toString() == code)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('این کد شناسایی قبلاً ثبت شده است')),
+      );
+      return;
+    }
     await repository.saveCounterparty({
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'displayName': name,
+      'identificationCode': code,
       'phone': _phone.text.trim(),
       'description': _description.text.trim(),
       'isActive': true,
     });
     _name.clear();
+    _identificationCode.clear();
     _phone.clear();
     _description.clear();
     setState(() => _records = repository.listCounterparties());
@@ -50,6 +68,7 @@ class _CounterpartiesPageState extends State<CounterpartiesPage> {
   @override
   void dispose() {
     _name.dispose();
+    _identificationCode.dispose();
     _phone.dispose();
     _description.dispose();
     super.dispose();
@@ -66,6 +85,11 @@ class _CounterpartiesPageState extends State<CounterpartiesPage> {
           padding: const EdgeInsets.all(16),
           children: [
             TextField(controller: _name, decoration: const InputDecoration(labelText: 'نام و نام خانوادگی / عنوان طرف‌حساب')),
+            TextField(
+              controller: _identificationCode,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'کد شناسایی راننده (اختیاری)'),
+            ),
             TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'شماره تماس (اختیاری)')),
             TextField(controller: _description, decoration: const InputDecoration(labelText: 'توضیحات')),
             const SizedBox(height: 12),
@@ -76,7 +100,7 @@ class _CounterpartiesPageState extends State<CounterpartiesPage> {
               Card(child: ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: Text(item['displayName']?.toString() ?? ''),
-                subtitle: Text(item['phone']?.toString() ?? ''),
+                subtitle: Text('کد: ${item['identificationCode'] ?? '-'} · تماس: ${item['phone'] ?? '-'}'),
               )),
           ],
         );
