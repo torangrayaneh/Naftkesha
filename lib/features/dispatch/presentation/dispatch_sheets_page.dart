@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/storage/local_repository.dart';
+import '../../../core/formatters/app_formatters.dart';
 
 class _DispatchRowForm {
   _DispatchRowForm()
@@ -72,8 +73,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
     });
   }
 
-  int? _parseAmount(String value) =>
-      int.tryParse(value.replaceAll(',', '').replaceAll('٬', '').trim());
+  int? _parseAmount(String value) => AppFormatters.parseRial(value);
 
   Future<void> _save() async {
     if (_saving) return;
@@ -201,13 +201,13 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
               contentPadding: EdgeInsets.zero,
               title: const Text('تاریخ سرویس'),
               subtitle: Text(
-                '${_serviceDate.year}/${_serviceDate.month.toString().padLeft(2, '0')}/${_serviceDate.day.toString().padLeft(2, '0')}',
+                AppFormatters.date(_serviceDate),
               ),
               trailing: IconButton(
                 icon: const Icon(Icons.calendar_month),
                 onPressed: () async {
-                  final date = await showDatePicker(
-                    context: context,
+                  final date = await AppFormatters.pickDate(
+                    context,
                     initialDate: _serviceDate,
                     firstDate: DateTime(2020),
                     lastDate: DateTime(2100),
@@ -251,7 +251,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
                   leading: const Icon(Icons.receipt_long),
                   title: Text('لیست ${item['sheetNumber']}'),
                   subtitle: Text(
-                    'مبلغ کل: ${item['totalAmount']} · وضعیت: ${item['status']} · ردیف‌ها: ${(item['items'] as List?)?.length ?? 0}',
+                    'مبلغ کل: ${AppFormatters.rial((item['totalAmount'] as num?)?.toInt())} ریال · وضعیت: ${item['status']} · ردیف‌ها: ${(item['items'] as List?)?.length ?? 0}',
                   ),
                   children: [
                     for (final raw in (item['items'] as List? ?? const []))
@@ -263,7 +263,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
                         subtitle: Text(
                           'خودرو: ${_vehicleLabel(raw['vehicleId']?.toString())} · رسید: ${raw['receiptNumber'] ?? '-'}',
                         ),
-                        trailing: Text('${raw['amount'] ?? 0}'),
+                        trailing: Text('${AppFormatters.rial((raw['amount'] as num?)?.toInt())} ریال'),
                       ),
                   ],
                 ),
@@ -351,7 +351,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
             TextField(
               controller: row.amount,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'مبلغ ردیف'),
+              decoration: const InputDecoration(labelText: 'مبلغ ردیف (ریال)'),
             ),
             TextField(
               controller: row.receipt,
