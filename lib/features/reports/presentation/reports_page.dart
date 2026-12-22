@@ -26,6 +26,8 @@ class _ReportsPageState extends State<ReportsPage> {
   List<Map<String, dynamic>> _sheets = [];
   List<Map<String, dynamic>> _parties = [];
   List<Map<String, dynamic>> _vehicles = [];
+  String? _selectedPartyId;
+  String? _selectedVehicleId;
 
   @override
   void initState() {
@@ -61,17 +63,34 @@ class _ReportsPageState extends State<ReportsPage> {
     final date = DateTime.tryParse(raw);
     if (date == null) return false;
     final day = DateTime(date.year, date.month, date.day);
-    return !day.isBefore(DateTime(_range.start.year, _range.start.month, _range.start.day)) &&
+    final inRange = !day.isBefore(DateTime(_range.start.year, _range.start.month, _range.start.day)) &&
         !day.isAfter(DateTime(_range.end.year, _range.end.month, _range.end.day));
+    return inRange && _filteredItems(sheet).isNotEmpty;
   }).toList()
     ..sort((a, b) => (b['serviceDate'] ?? '').toString().compareTo((a['serviceDate'] ?? '').toString()));
 
+  List<Map<String, dynamic>> _filteredItems(Map<String, dynamic> sheet) {
+    final items = (sheet['items'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item));
+    return items.where((item) {
+      final partyMatches = _selectedPartyId == null ||
+          item['counterpartyId']?.toString() == _selectedPartyId;
+      final vehicleMatches = _selectedVehicleId == null ||
+          item['vehicleId']?.toString() == _selectedVehicleId;
+      return partyMatches && vehicleMatches;
+    }).toList();
+  }
+
   int get _totalAmount => _filtered.fold<int>(
-    0, (sum, sheet) => sum + ((sheet['totalAmount'] as num?)?.toInt() ?? 0),
+    0,
+    (sum, dispatch) => sum + _filteredItems(dispatch).fold<int>(
+      0, (itemSum, item) => itemSum + ((item['amount'] as num?)?.toInt() ?? 0),
+    ),
   );
 
   int get _rowCount => _filtered.fold<int>(
-    0, (sum, sheet) => sum + ((sheet['items'] as List?)?.length ?? 0),
+    0, (sum, dispatch) => sum + _filteredItems(dispatch).length,
   );
 
   String _date(dynamic value) {
@@ -122,9 +141,7 @@ class _ReportsPageState extends State<ReportsPage> {
         TextCellValue('مبلغ'),
       ]);
       for (final dispatch in _filtered) {
-        final items = (dispatch['items'] as List? ?? const []);
-        for (final raw in items) {
-          final item = Map<String, dynamic>.from(raw as Map);
+        for (final item in _filteredItems(dispatch)) {
           sheet.appendRow([
             TextCellValue((dispatch['sheetNumber'] ?? '').toString()),
             TextCellValue(_date(dispatch['serviceDate'])),
@@ -198,6 +215,34 @@ class _ReportsPageState extends State<ReportsPage> {
                               icon: const Icon(Icons.date_range),
                               label: Text('${_date(_range.start.toIso8601String())} تا ${_date(_range.end.toIso8601String())}'),
                             ),
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              value: _selectedPartyId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(labelText: 'فیلتر راننده / طرف‌حساب'),
+                              items: [
+                                const DropdownMenuItem<String>(value: null, child: Text('همه رانندگان')),
+                                ..._parties.map((party) => DropdownMenuItem<String>(
+                                  value: party['id'].toString(),
+                                  child: Text((party['displayName'] ?? 'بدون نام').toString()),
+                                )),
+                              ],
+                              onChanged: (value) => setState(() => _selectedPartyId = value),
+                            ),
+                            const SizedBox(height: 8),
+                            DropdownButtonFormField<String>(
+                              value: _selectedVehicleId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(labelText: 'فیلتر پلاک خودرو'),
+                              items: [
+                                const DropdownMenuItem<String>(value: null, child: Text('همه خودروها')),
+                                ..._vehicles.map((vehicle) => DropdownMenuItem<String>(
+                                  value: vehicle['id'].toString(),
+                                  child: Text((vehicle['plateNumber'] ?? 'بدون پلاک').toString()),
+                                )),
+                              ],
+                              onChanged: (value) => setState(() => _selectedVehicleId = value),
+                            ),
                           ]),
                         ),
                       ),
@@ -248,9 +293,8 @@ class _ReportsPageState extends State<ReportsPage> {
                                 textAlign: TextAlign.center,
                               ),
                               children: [
-                                for (final raw in (dispatch['items'] as List? ?? const []))
+                                for (final item in _filteredItems(dispatch))
                                   Builder(builder: (context) {
-                                    final item = Map<String, dynamic>.from(raw as Map);
                                     return ListTile(
                                       title: Text(_party(item['counterpartyId']?.toString()), textAlign: TextAlign.center),
                                       subtitle: Text(
