@@ -203,6 +203,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
   void _edit(Map<String, dynamic> item) {
     setState(() {
       _editingId = item['id']?.toString();
+      _plate.text = (item['plateNumber'] ?? '').toString();
       _driverId = item['counterpartyId']?.toString();
       _type.text = (item['vehicleType'] ?? '').toString();
       _description.text = (item['description'] ?? '').toString();
