@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import '../../../core/formatters/app_formatters.dart';
 
 class LedgerPreviewPage extends StatelessWidget {
   const LedgerPreviewPage({super.key});
@@ -10,8 +10,7 @@ class LedgerPreviewPage extends StatelessWidget {
     (date: '۱۴۰۵/۰۱/۰۶', description: 'نمونه هزینه تعمیرات', debit: 450000, credit: 0),
   ];
 
-  String money(int value) => NumberFormat.decimalPattern('en_US')
-      .format(value).replaceAll(',', '٬');
+  String money(int value) => '${AppFormatters.rial(value)} ریال';
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +84,7 @@ class LedgerPreviewPage extends StatelessWidget {
                   _Total(label: 'جمع بستانکار', value: money(credit)),
                   _Total(label: 'مانده نهایی', value: money(debit - credit), bold: true),
                   const SizedBox(height: 12),
-                  const Text('واحد مبالغ: تومان · اطلاعات این صفحه صرفاً نمونه نمایشی است',
+                  const Text('واحد مبالغ: ریال · اطلاعات این صفحه صرفاً نمونه نمایشی است',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 11, color: Colors.deepOrange)),
                 ],
