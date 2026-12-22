@@ -11,7 +11,8 @@ void main() {
 
   testWidgets('dashboard shell renders core modules during free trial', (tester) async {
     await tester.pumpWidget(const NaftkeshaApp());
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('نفتکش‌های تدارکاتی اصفهان'), findsOneWidget);
     expect(find.text('لیست خروج سرویس'), findsOneWidget);
     expect(find.text('دریافت و پرداخت'), findsOneWidget);
