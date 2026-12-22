@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'core/licensing/trial_access_service.dart';
 import 'features/accounting/presentation/ledger_preview_page.dart';
 import 'features/accounting/presentation/driver_accounting_page.dart';
 import 'features/dispatch/presentation/dispatch_sheets_page.dart';
@@ -76,10 +77,92 @@ class NaftkeshaApp extends StatelessWidget {
       ),
       home: const Directionality(
         textDirection: TextDirection.rtl,
-        child: DashboardPage(),
+        child: AccessGate(),
       ),
     );
   }
+}
+
+class AccessGate extends StatefulWidget {
+  const AccessGate({super.key});
+
+  @override
+  State<AccessGate> createState() => _AccessGateState();
+}
+
+class _AccessGateState extends State<AccessGate> {
+  late final Future<TrialAccessState> _trial = TrialAccessService().load();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<TrialAccessState>(
+        future: _trial,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          }
+          if (snapshot.hasError) {
+            return const LicenseRequiredPage(
+              reason: 'امکان بررسی مجوز وجود ندارد. لطفاً برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+            );
+          }
+          final state = snapshot.data!;
+          if (state.isExpired || state.clockRollbackDetected) {
+            return LicenseRequiredPage(
+              reason: state.clockRollbackDetected
+                  ? 'اعتبار زمانی دستگاه قابل تأیید نیست.'
+                  : 'مهلت استفاده رایگان به پایان رسیده است.',
+            );
+          }
+          // The trial is intentionally invisible: the complete app UI and all
+          // existing features remain available without banners or countdowns.
+          return const DashboardPage();
+        },
+      );
+}
+
+class LicenseRequiredPage extends StatelessWidget {
+  const LicenseRequiredPage({super.key, required this.reason});
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('درخواست لایسنس'), centerTitle: true),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.lock_outline_rounded, size: 60),
+                      const SizedBox(height: 18),
+                      Text('برای ادامه استفاده، لایسنس نرم‌افزار لازم است',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 12),
+                      Text(reason, textAlign: TextAlign.center),
+                      const SizedBox(height: 20),
+                      const Text('جهت دریافت لایسنس با شرکت ترنج رایانه اسپادانا تماس بگیرید.',
+                          textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      const SelectableText('torangrayaneh@gmail.com'),
+                      const SelectableText('۰۹۲۰۲۲۰۹۱۹۰'),
+                      const SizedBox(height: 20),
+                      const Text('اطلاعات و سوابق ثبت‌شده شما حذف نمی‌شوند.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class DashboardPage extends StatelessWidget {
