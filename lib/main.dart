@@ -8,8 +8,7 @@ import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 import 'features/accounting/presentation/ledger_preview_page.dart';
 import 'features/accounting/presentation/driver_accounting_page.dart';
 import 'features/dispatch/presentation/dispatch_sheets_page.dart';
-import 'features/fleet/presentation/vehicles_page.dart';
-import 'features/parties/presentation/counterparties_page.dart';
+import 'features/parties/presentation/parties_fleet_page.dart';
 import 'features/reports/presentation/reports_page.dart';
 
 void main() {
@@ -199,8 +198,7 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = [
-      ('رانندگان و طرف‌حساب‌ها', Icons.people_alt_outlined, 'ثبت و جست‌وجوی رانندگان'),
-      ('خودروها و ناوگان', Icons.local_shipping_outlined, 'ثبت و جست‌وجوی خودروها'),
+      ('رانندگان، طرف‌حساب‌ها و ناوگان', Icons.groups_2_outlined, 'مدیریت اشخاص، رانندگان و خودروها'),
       ('لیست خروج سرویس', Icons.fact_check_outlined, 'ایجاد لیست و ثبت ردیف‌های خروج'),
       ('دریافت و پرداخت', Icons.account_balance_wallet_outlined, 'ثبت گردش مالی و شماره فیش'),
       ('دفتر حساب طرف‌حساب', Icons.menu_book_outlined, 'مشاهده گردش و مانده حساب'),
@@ -258,14 +256,13 @@ class DashboardPage extends StatelessWidget {
                         subtitle: item.$3,
                         onTap: () {
                           Widget? page;
-                          if (index == 0) page = const CounterpartiesPage();
-                          if (index == 1) page = const VehiclesPage();
-                          if (index == 2) page = const DispatchSheetsPage();
-                          if (index == 3 || index == 4) {
-                            page = DriverAccountingPage(initialTab: index == 3 ? 0 : 1);
+                          if (index == 0) page = const PartiesFleetPage();
+                          if (index == 1) page = const DispatchSheetsPage();
+                          if (index == 2 || index == 3) {
+                            page = DriverAccountingPage(initialTab: index == 2 ? 0 : 1);
                           }
-                          if (index == 5) page = const LedgerPreviewPage();
-                          if (index == 6) page = const ReportsPage();
+                          if (index == 4) page = const LedgerPreviewPage();
+                          if (index == 5) page = const ReportsPage();
                           if (page != null) {
                             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page!));
                           }
