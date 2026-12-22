@@ -218,6 +218,7 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
           TextField(
             controller: _amount,
             keyboardType: TextInputType.number,
+            inputFormatters: [RialInputFormatter()],
             decoration: const InputDecoration(labelText: 'مبلغ (ریال)'),
           ),
           TextField(
