@@ -47,13 +47,13 @@ class NaftkeshaApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: background,
         appBarTheme: const AppBarTheme(
-          backgroundColor: background,
+          backgroundColor: background.withValues(alpha: .88),
           centerTitle: true,
           elevation: 0,
           titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
         ),
         cardTheme: CardThemeData(
-          color: surface.withValues(alpha: .82),
+          color: surface.withValues(alpha: .58),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -70,6 +70,31 @@ class NaftkeshaApp extends StatelessWidget {
             borderSide: BorderSide(color: Colors.white.withValues(alpha: .13)),
           ),
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: surface.withValues(alpha: .97),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: Colors.white.withValues(alpha: .14))),
+        ),
+        bottomSheetTheme: BottomSheetThemeData(
+          backgroundColor: surface.withValues(alpha: .97),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: surface.withValues(alpha: .97),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: Colors.white.withValues(alpha: .14))),
+        ),
+        dividerTheme: DividerThemeData(
+          color: Colors.white.withValues(alpha: .10),
+          thickness: 1,
+        ),
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
