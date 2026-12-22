@@ -199,8 +199,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = [
       ('رانندگان، طرف‌حساب‌ها و ناوگان', Icons.groups_2_outlined, 'مدیریت اشخاص، رانندگان و خودروها'),
-      ('لیست خروج سرویس', Icons.fact_check_outlined, 'ایجاد لیست و ثبت ردیف‌های خروج'),
-      ('دریافت و پرداخت', Icons.account_balance_wallet_outlined, 'ثبت گردش مالی و شماره فیش'),
+      ('لیست خروج و امور مالی', Icons.fact_check_outlined, 'ثبت خروج، دریافت و پرداخت رانندگان'),
       ('دفتر حساب طرف‌حساب', Icons.menu_book_outlined, 'مشاهده گردش و مانده حساب'),
       ('تحویل به حسابداری', Icons.assignment_turned_in_outlined, 'ثبت تحویل هر صفحه و رسید'),
       ('گزارش‌ها و خروجی', Icons.summarize_outlined, 'گزارش بازه‌ای و خروجی Excel'),
@@ -258,11 +257,9 @@ class DashboardPage extends StatelessWidget {
                           Widget? page;
                           if (index == 0) page = const PartiesFleetPage();
                           if (index == 1) page = const DispatchSheetsPage();
-                          if (index == 2 || index == 3) {
-                            page = DriverAccountingPage(initialTab: index == 2 ? 0 : 1);
-                          }
-                          if (index == 4) page = const LedgerPreviewPage();
-                          if (index == 5) page = const ReportsPage();
+                          if (index == 2) page = DriverAccountingPage(initialTab: 1);
+                          if (index == 3) page = const LedgerPreviewPage();
+                          if (index == 4) page = const ReportsPage();
                           if (page != null) {
                             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page!));
                           }
