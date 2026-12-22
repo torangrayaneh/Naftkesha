@@ -9,13 +9,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('dashboard shell renders core modules during free trial', (tester) async {
+  testWidgets('dashboard shell renders consolidated modules during free trial', (tester) async {
     await tester.pumpWidget(const NaftkeshaApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('نفتکش‌های تدارکاتی اصفهان'), findsOneWidget);
-    expect(find.text('لیست خروج سرویس'), findsOneWidget);
-    expect(find.text('دریافت و پرداخت'), findsOneWidget);
+    expect(find.text('رانندگان، طرف‌حساب‌ها و ناوگان'), findsOneWidget);
+    expect(find.text('لیست خروج و امور مالی'), findsOneWidget);
+    expect(find.text('دفتر حساب طرف‌حساب'), findsOneWidget);
     expect(find.text('تحویل به حسابداری'), findsOneWidget);
+    expect(find.text('گزارش‌ها و خروجی'), findsOneWidget);
   });
 }
