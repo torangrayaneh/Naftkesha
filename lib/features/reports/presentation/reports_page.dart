@@ -17,10 +17,15 @@ class ReportsPage extends StatefulWidget {
 }
 
 class _ReportsPageState extends State<ReportsPage> {
-  DateTimeRange _range = DateTimeRange(
-    start: DateTime(DateTime.now().year, DateTime.now().month, 1),
-    end: DateTime.now(),
-  );
+  DateTimeRange _range = _currentJalaliMonth();
+
+  static DateTimeRange _currentJalaliMonth() {
+    final now = Jalali.now();
+    return DateTimeRange(
+      start: Jalali(now.year, now.month, 1).toDateTime(),
+      end: DateTime.now(),
+    );
+  }
   bool _loading = true;
   bool _exporting = false;
   String? _error;
