@@ -33,7 +33,7 @@ class _IranianPlateFieldState extends State<IranianPlateField> {
   void initState() {
     super.initState();
     final match = RegExp(
-      r'^([0-9۰-۹]{2})\\s+([^\\s]+)\\s+([0-9۰-۹]{3})\\s+ایران\\s+([0-9۰-۹]{2})
+      r'^([0-9۰-۹]{2})\s+([^\s]+)\s+([0-9۰-۹]{3})\s+ایران\s+([0-9۰-۹]{2})
   }
 
   void _emit() {
