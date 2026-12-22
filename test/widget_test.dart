@@ -14,7 +14,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('نفتکش‌های تدارکاتی اصفهان'), findsOneWidget);
-    expect(find.text('رانندگان، طرف‌حساب‌ها و ناوگان'), findsOneWidget);
+    expect(find.text('رانندگان و طرف‌حساب‌ها'), findsOneWidget);
     expect(find.text('لیست خروج و امور مالی'), findsOneWidget);
     expect(find.text('دفتر حساب طرف‌حساب'), findsOneWidget);
     expect(find.text('تحویل به حسابداری'), findsOneWidget);
