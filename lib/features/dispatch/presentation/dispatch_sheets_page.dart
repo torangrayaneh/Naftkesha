@@ -305,9 +305,11 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
               decoration: const InputDecoration(labelText: 'راننده / طرف‌حساب'),
               items: _counterparties.map((item) {
                 final id = item['id'].toString();
+                final name = item['displayName']?.toString() ?? id;
+                final code = item['identificationCode']?.toString() ?? '';
                 return DropdownMenuItem(
                   value: id,
-                  child: Text(item['displayName']?.toString() ?? id),
+                  child: Text(code.isEmpty ? name : '$name · کد شناسایی: $code'),
                 );
               }).toList(),
               onChanged: (value) => setState(() {
