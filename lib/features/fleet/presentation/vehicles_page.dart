@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/storage/local_repository.dart';
+import '../../../core/widgets/iranian_plate_field.dart';
 
 class VehiclesPage extends StatefulWidget {
   const VehiclesPage({super.key});
@@ -11,18 +12,31 @@ class VehiclesPage extends StatefulWidget {
 class _VehiclesPageState extends State<VehiclesPage> {
   final _plate = TextEditingController();
   final _type = TextEditingController();
-  final _driver = TextEditingController();
   final _description = TextEditingController();
+  String? _driverId;
   late Future<List<Map<String, dynamic>>> _records;
+  List<Map<String, dynamic>> _counterparties = [];
+  bool _loadingParties = true;
 
   @override
   void initState() {
     super.initState();
     _records = _load();
+    _loadParties();
   }
 
   Future<List<Map<String, dynamic>>> _load() async =>
       (await LocalRepository.create()).listVehicles();
+
+  Future<void> _loadParties() async {
+    final repository = await LocalRepository.create();
+    final items = await repository.listCounterparties();
+    if (!mounted) return;
+    setState(() {
+      _counterparties = items.where((item) => item['isActive'] != false).toList();
+      _loadingParties = false;
+    });
+  }
 
   Future<void> _add() async {
     if (_plate.text.trim().isEmpty || _type.text.trim().isEmpty) {
@@ -36,22 +50,30 @@ class _VehiclesPageState extends State<VehiclesPage> {
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'plateNumber': _plate.text.trim(),
       'vehicleType': _type.text.trim(),
-      'counterpartyId': _driver.text.trim(),
+      'counterpartyId': _driverId,
       'description': _description.text.trim(),
       'isActive': true,
     });
     _plate.clear();
     _type.clear();
-    _driver.clear();
     _description.clear();
-    setState(() => _records = repository.listVehicles());
+    setState(() {
+      _driverId = null;
+      _records = repository.listVehicles();
+    });
+  }
+
+  String _driverName(String? id) {
+    for (final item in _counterparties) {
+      if (item['id'] == id) return item['displayName']?.toString() ?? '';
+    }
+    return 'راننده تعیین نشده';
   }
 
   @override
   void dispose() {
     _plate.dispose();
     _type.dispose();
-    _driver.dispose();
     _description.dispose();
     super.dispose();
   }
@@ -66,9 +88,26 @@ class _VehiclesPageState extends State<VehiclesPage> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextField(controller: _plate, decoration: const InputDecoration(labelText: 'شماره پلاک')),
+            IranianPlateField(onChanged: (value) => _plate.text = value),
+            const SizedBox(height: 12),
             TextField(controller: _type, decoration: const InputDecoration(labelText: 'نوع خودرو؛ کامیون، نفتکش و ...')),
-            TextField(controller: _driver, decoration: const InputDecoration(labelText: 'شناسه راننده (اختیاری)')),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: _driverId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'راننده از فهرست طرف‌حساب‌ها'),
+              items: _counterparties.map((item) {
+                final id = item['id'].toString();
+                final code = item['identificationCode']?.toString() ?? '';
+                final label = item['displayName']?.toString() ?? id;
+                return DropdownMenuItem(
+                  value: id,
+                  child: Text(code.isEmpty ? label : '$label · کد $code'),
+                );
+              }).toList(),
+              onChanged: _loadingParties ? null : (value) => setState(() => _driverId = value),
+            ),
+            if (_loadingParties) const LinearProgressIndicator(),
             TextField(controller: _description, decoration: const InputDecoration(labelText: 'توضیحات')),
             const SizedBox(height: 12),
             FilledButton.icon(onPressed: _add, icon: const Icon(Icons.save), label: const Text('ثبت خودرو')),
@@ -78,7 +117,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
               Card(child: ListTile(
                 leading: const Icon(Icons.local_shipping_outlined),
                 title: Text(item['plateNumber']?.toString() ?? ''),
-                subtitle: Text(item['vehicleType']?.toString() ?? ''),
+                subtitle: Text('${item['vehicleType'] ?? ''} · راننده: ${_driverName(item['counterpartyId']?.toString())}'),
               )),
           ],
         );
