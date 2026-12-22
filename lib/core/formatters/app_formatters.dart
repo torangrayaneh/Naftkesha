@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 
@@ -79,5 +80,26 @@ class AppFormatters {
       initialEntryMode: PersianDatePickerEntryMode.calendarOnly,
     );
     return picked?.toDateTime();
+  }
+}
+
+
+/// Adds a three-digit grouping separator while the user types a Rial amount.
+class RialInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text
+        .replaceAll(RegExp(r'[^0-9۰-۹٠-٩]'), '');
+    if (digits.isEmpty) return const TextEditingValue();
+    final parsed = AppFormatters.parseRial(digits);
+    if (parsed == null) return oldValue;
+    final formatted = AppFormatters.rial(parsed);
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 }
