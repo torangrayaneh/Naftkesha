@@ -134,10 +134,12 @@ class _ReportsPageState extends State<ReportsPage> {
         end: Jalali.fromDateTime(_range.end),
       ),
     );
-    if (picked?.start != null && picked?.end != null) {
+    final selectedStart = picked?.start;
+    final selectedEnd = picked?.end;
+    if (selectedStart != null && selectedEnd != null) {
       setState(() => _range = DateTimeRange(
-        start: picked.start.toDateTime(),
-        end: picked.end.toDateTime(),
+        start: selectedStart.toDateTime(),
+        end: selectedEnd.toDateTime(),
       ));
     }
   }
@@ -205,7 +207,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.error_outline, size: 42),
                     const SizedBox(height: 12),
-                    Text('خواندن گزارش‌ها انجام نشد\n$_error', textAlign: TextAlign.center),
+                    Text('خواندن گزارش‌ها انجام نشد\\n$_error', textAlign: TextAlign.center),
                     const SizedBox(height: 12),
                     FilledButton(onPressed: _load, child: const Text('تلاش دوباره')),
                   ]),
@@ -315,7 +317,7 @@ class _ReportsPageState extends State<ReportsPage> {
                                     return ListTile(
                                       title: Text(_party(item['counterpartyId']?.toString()), textAlign: TextAlign.center),
                                       subtitle: Text(
-                                        'پلاک: ${_vehicle(item['vehicleId']?.toString())}  •  رسید: ${item['receiptNumber'] ?? '—'}\n${item['description'] ?? ''}',
+                                        'پلاک: ${_vehicle(item['vehicleId']?.toString())}  •  رسید: ${item['receiptNumber'] ?? '—'}\\n${item['description'] ?? ''}',
                                         textAlign: TextAlign.center,
                                       ),
                                       trailing: Text(_money((item['amount'] as num?)?.toInt())),
