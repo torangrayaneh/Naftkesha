@@ -198,7 +198,7 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = [
-      ('رانندگان، طرف‌حساب‌ها و ناوگان', Icons.groups_2_outlined, 'مدیریت اشخاص، رانندگان و خودروها'),
+      ('رانندگان و طرف‌حساب‌ها', Icons.groups_2_outlined, 'ثبت اشخاص و خودروهای هر طرف‌حساب در یک پرونده'),
       ('لیست خروج و امور مالی', Icons.fact_check_outlined, 'ثبت خروج، دریافت و پرداخت رانندگان'),
       ('دفتر حساب طرف‌حساب', Icons.menu_book_outlined, 'مشاهده گردش و مانده حساب'),
       ('تحویل به حسابداری', Icons.assignment_turned_in_outlined, 'ثبت تحویل هر صفحه و رسید'),
