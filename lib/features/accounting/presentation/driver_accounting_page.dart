@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-
 import '../../../core/storage/local_repository.dart';
+import '../../../core/formatters/app_formatters.dart';
 import '../domain/driver_ledger_entry_factory.dart';
 import '../domain/ledger_calculator.dart';
 import '../domain/ledger_entry.dart';
@@ -20,7 +19,6 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
   late final TabController _tabs;
   final _amount = TextEditingController();
   final _description = TextEditingController();
-  final _number = NumberFormat.decimalPattern('en_US');
   final _factory = const DriverLedgerEntryFactory();
   final _calculator = const LedgerCalculator();
 
@@ -60,8 +58,7 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
     }
   }
 
-  int? _parseAmount(String value) =>
-      int.tryParse(value.replaceAll(',', '').replaceAll('٬', '').trim());
+  int? _parseAmount(String value) => AppFormatters.parseRial(value);
 
   Future<void> _save() async {
     if (_saving) return;
@@ -123,7 +120,7 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
         .toList();
   }
 
-  String _money(int value) => _number.format(value).replaceAll(',', '٬');
+  String _money(int value) => '${AppFormatters.rial(value)} ریال';
 
   String _partyName(String? id) {
     for (final party in _parties) {
@@ -221,7 +218,7 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
           TextField(
             controller: _amount,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'مبلغ (واحد پول مصوب پروژه)'),
+            decoration: const InputDecoration(labelText: 'مبلغ (ریال)'),
           ),
           TextField(
             controller: _description,
@@ -230,12 +227,12 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('تاریخ تراکنش'),
-            subtitle: Text(DateFormat('yyyy/MM/dd').format(_transactionDate)),
+            subtitle: Text(AppFormatters.date(_transactionDate)),
             trailing: IconButton(
               icon: const Icon(Icons.calendar_month),
               onPressed: () async {
-                final date = await showDatePicker(
-                  context: context,
+                final date = await AppFormatters.pickDate(
+                  context,
                   initialDate: _transactionDate,
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
@@ -326,7 +323,7 @@ class _DriverAccountingPageState extends State<DriverAccountingPage>
               rows: rows.map((line) {
                 final entry = line.entry;
                 return DataRow(cells: [
-                  DataCell(Text(DateFormat('yyyy/MM/dd').format(entry.transactionDate))),
+                  DataCell(Text(AppFormatters.date(entry.transactionDate))),
                   DataCell(SizedBox(
                     width: 140,
                     child: Text(entry.description.isEmpty ? 'بدون شرح' : entry.description),
