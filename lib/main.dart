@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/licensing/trial_access_service.dart';
 import 'features/accounting/presentation/ledger_preview_page.dart';
@@ -10,6 +11,41 @@ import 'features/dispatch/presentation/dispatch_sheets_page.dart';
 import 'features/fleet/presentation/vehicles_page.dart';
 import 'features/parties/presentation/counterparties_page.dart';
 import 'features/reports/presentation/reports_page.dart';
+
+class TrialAccessState {
+  const TrialAccessState({required this.isExpired, required this.clockRollbackDetected});
+  final bool isExpired;
+  final bool clockRollbackDetected;
+}
+
+class TrialAccessService {
+  static const _duration = Duration(days: 60);
+  static const _startKey = 'naftkesha.license.trial_started_at.v1';
+  static const _lastSeenKey = 'naftkesha.license.last_seen_at.v1';
+
+  Future<TrialAccessState> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now().toUtc();
+    final started = prefs.getInt(_startKey);
+    if (started == null) {
+      final stamp = now.millisecondsSinceEpoch;
+      await prefs.setInt(_startKey, stamp);
+      await prefs.setInt(_lastSeenKey, stamp);
+      return const TrialAccessState(isExpired: false, clockRollbackDetected: false);
+    }
+    final lastSeen = prefs.getInt(_lastSeenKey) ?? started;
+    final rollback = now.isBefore(
+      DateTime.fromMillisecondsSinceEpoch(lastSeen, isUtc: true).subtract(const Duration(minutes: 5)),
+    );
+    if (!rollback && now.millisecondsSinceEpoch > lastSeen) {
+      await prefs.setInt(_lastSeenKey, now.millisecondsSinceEpoch);
+    }
+    return TrialAccessState(
+      isExpired: now.millisecondsSinceEpoch - started >= _duration.inMilliseconds,
+      clockRollbackDetected: rollback,
+    );
+  }
+}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
