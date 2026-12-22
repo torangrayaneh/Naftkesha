@@ -251,7 +251,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
                   leading: const Icon(Icons.receipt_long),
                   title: Text('لیست ${item['sheetNumber']}'),
                   subtitle: Text(
-                    'مبلغ کل: ${AppFormatters.rial((item['totalAmount'] as num?)?.toInt())} ریال · وضعیت: ${item['status']} · ردیف‌ها: ${(item['items'] as List?)?.length ?? 0}',
+                    'تاریخ: ${AppFormatters.date(DateTime.tryParse(item['serviceDate']?.toString() ?? ''))} · مبلغ کل: ${AppFormatters.rial((item['totalAmount'] as num?)?.toInt())} ریال · وضعیت: ${item['status']} · ردیف‌ها: ${(item['items'] as List?)?.length ?? 0}',
                   ),
                   children: [
                     for (final raw in (item['items'] as List? ?? const []))
