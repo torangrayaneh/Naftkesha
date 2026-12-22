@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/licensing/trial_access_service.dart';
+import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 
 import 'features/accounting/presentation/ledger_preview_page.dart';
 import 'features/accounting/presentation/driver_accounting_page.dart';
@@ -27,9 +28,11 @@ class NaftkeshaApp extends StatelessWidget {
     return MaterialApp(
       title: 'نفتکش‌های تدارکاتی اصفهان',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('fa'),
-      supportedLocales: const [Locale('fa'), Locale('en')],
+      locale: const Locale('fa', 'IR'),
+      supportedLocales: const [Locale('fa', 'IR'), Locale('en', 'US')],
       localizationsDelegates: const [
+        PersianMaterialLocalizations.delegate,
+        PersianCupertinoLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
