@@ -351,6 +351,7 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
             TextField(
               controller: row.amount,
               keyboardType: TextInputType.number,
+              inputFormatters: [RialInputFormatter()],
               decoration: const InputDecoration(labelText: 'مبلغ ردیف (ریال)'),
             ),
             TextField(
