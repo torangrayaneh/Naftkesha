@@ -214,9 +214,9 @@ class _VehiclesPageState extends State<VehiclesPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف خودرو', textAlign: TextAlign.center),
+        title: const Text('غیرفعال‌سازی خودرو', textAlign: TextAlign.center),
         content: Text(
-          'خودرو با پلاک ${item['plateNumber']} حذف شود؟',
+          'خودرو با پلاک ${item['plateNumber']} غیرفعال شود؟ سوابق قبلی حفظ خواهند شد.',
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -226,7 +226,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('حذف'),
+            child: const Text('غیرفعال‌سازی'),
           ),
         ],
       ),
@@ -235,11 +235,14 @@ class _VehiclesPageState extends State<VehiclesPage> {
     try {
       final repository = await LocalRepository.create();
       final records = await repository.listVehicles();
-      records.removeWhere((record) => record['id'] == item['id']);
-      await repository.replaceVehicles(records);
+      final index = records.indexWhere((record) => record['id'] == item['id']);
+      if (index >= 0) {
+        records[index] = {...records[index], 'isActive': false};
+        await repository.saveVehicle(records[index]);
+      }
       if (_editingId == item['id']) _resetForm();
       await _refresh();
-      _message('خودرو حذف شد.');
+      _message('خودرو غیرفعال شد و سوابق آن حفظ شد.');
     } catch (error) {
       _message('حذف خودرو ناموفق بود: $error');
     }
@@ -308,10 +311,10 @@ class _VehiclesPageState extends State<VehiclesPage> {
                             key: ValueKey(_editingId ?? 'new-vehicle'),
                             initialValue: _editingId == null
                                 ? ''
-                                : (records
-                                        .where((item) => item['id'] == _editingId)
-                                        .firstOrNull?['plateNumber'] ??
-                                    '')
+                                : (records.firstWhere(
+                                      (item) => item['id'] == _editingId,
+                                      orElse: () => <String, dynamic>{},
+                                    )['plateNumber'] ?? '')
                                     .toString(),
                             onChanged: (value) => _plate.text = value,
                           ),
@@ -399,7 +402,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
                         child: ListTile(
                           leading: const Icon(Icons.local_shipping_outlined),
                           title: Text(
-                            (item['plateNumber'] ?? '').toString(),
+                            '${item['plateNumber'] ?? ''}${item['isActive'] == false ? ' · غیرفعال' : ''}',
                             textAlign: TextAlign.center,
                           ),
                           subtitle: Text(
