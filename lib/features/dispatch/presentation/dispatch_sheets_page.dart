@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/storage/local_repository.dart';
 import '../../../core/formatters/app_formatters.dart';
+import '../../accounting/presentation/driver_accounting_page.dart';
 
 class _DispatchRowForm {
   _DispatchRowForm()
@@ -185,7 +186,29 @@ class _DispatchSheetsPageState extends State<DispatchSheetsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('ثبت لیست خروج سرویس')),
+    appBar: AppBar(
+      title: const Text('لیست خروج و امور مالی'),
+      actions: [
+        IconButton(
+          tooltip: 'ثبت دریافت و پرداخت',
+          icon: const Icon(Icons.account_balance_wallet_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const DriverAccountingPage(initialTab: 0),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'دفتر حساب رانندگان',
+          icon: const Icon(Icons.menu_book_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const DriverAccountingPage(initialTab: 1),
+            ),
+          ),
+        ),
+      ],
+    ),
     body: FutureBuilder<List<Map<String, dynamic>>>(
       future: _records,
       builder: (context, snapshot) {
